@@ -19,7 +19,7 @@ static inline HilbertCurveDirection hilbert_curve_query(const uint8_t* curve, ui
 }
 
 static inline uint32_t hilbert_curve_length(uint8_t order) {
-    return 1 << (2 * order);
+    return order < 16 ? (1u << (2 * order)) : 0u;
 }
 
 static inline void hilbert_curve_increment_xy(HilbertCurveDirection dir, int32_t* x, int32_t* y) {
