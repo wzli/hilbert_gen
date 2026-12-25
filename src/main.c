@@ -1,4 +1,4 @@
-#include <assert.h>
+#include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include "hilbert_gen.h"
@@ -29,8 +29,11 @@ int main(int argc, char* argv[]) {
     // create an empty buffer to store the curve
     uint32_t curve_length = hilbert_curve_length(curve_order);
     uint8_t* curve = malloc(curve_length / 4);
-    assert(curve);
-    printf("allocated size %dB buffer for the curve\n", curve_length / 4);
+    if (!curve) {
+        fprintf(stderr, "failed to allocate curve buffer\n");
+        return 1;
+    }
+    printf("allocated size %" PRIu32 "B buffer for the curve\n", curve_length / 4);
 
     // generate the hilbert curve
     hilbert_curve_generate(curve, curve_order);
@@ -38,8 +41,12 @@ int main(int argc, char* argv[]) {
     // create a binary image to draw the curve
     uint32_t bimg_width = 1 << (curve_order + 1);
     BinaryImage bimg = {calloc(bimg_width * bimg_width / 8, 1), bimg_width, bimg_width};
-    assert(bimg.data);
-    printf("allocated size %dB buffer for the image\n", bimg_width * bimg_width / 8);
+    if (!bimg.data) {
+        fprintf(stderr, "failed to allocate image buffer\n");
+        free(curve);
+        return 1;
+    }
+    printf("allocated size %" PRIu32 "B buffer for the image\n", bimg_width * bimg_width / 8);
 
     int32_t last_x = 0;
     int32_t last_y = 0;
@@ -52,7 +59,13 @@ int main(int argc, char* argv[]) {
         last_y = y;
     }
 
-    FILE* fp = fopen("hilbert.pbm", "w+");
+    FILE* fp = fopen("hilbert.pbm", "wb");
+    if (!fp) {
+        perror("hilbert.pbm");
+        free(curve);
+        free(bimg.data);
+        return 1;
+    }
     fprintf(fp, "P4\n%d %d\n", bimg.n_cols, bimg.n_rows);
     fwrite(bimg.data, 1, bimg.n_cols * bimg.n_rows / 8, fp);
     fclose(fp);

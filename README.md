@@ -50,11 +50,11 @@ v = 0b11
 With (x = 0, y = 0) starting from bottom-left, the first two curves are encoded as **(read from right to left)**:
 ```
 // 1st order
-// v > ^
+// ^ > v
 0b110001
 
 // 2nd order
-// > v < v v > ^ > v > ^ ^ < ^ >
+// > ^ < ^ ^ > v > ^ > v v < v >
 0b001110111100010011000101100100
 ```
 
